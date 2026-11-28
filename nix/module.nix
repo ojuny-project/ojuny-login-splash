@@ -3,6 +3,7 @@ self:
 
 let
   cfg = config.services.ojuny-login-splash;
+  helpers = import ./helpers.nix { inherit pkgs; };
   arguments = lib.concatStringsSep " " (
     lib.optional (cfg.seconds != null) "--seconds ${toString cfg.seconds}"
     ++ lib.optional (cfg.fade != null) "--fade ${toString cfg.fade}"
@@ -11,6 +12,23 @@ let
       "--fade-out ${toString cfg.fadeOut}"
     ]
   );
+  startScript = pkgs.writeShellApplication {
+    name = "ojuny-login-splash-run";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      marker="''${XDG_RUNTIME_DIR:?}/ojuny-login-splash.started"
+      seconds="${if cfg.seconds != null then toString cfg.seconds else ""}"
+      if [ -e "$marker" ]; then
+        seconds=10
+      fi
+      : > "$marker"
+      args=(--fade-in ${toString cfg.fadeIn} --fade-out ${toString cfg.fadeOut})
+      if [ -n "$seconds" ]; then
+        args=(--seconds "$seconds" "''${args[@]}")
+      fi
+      exec ${cfg.package}/bin/ojuny-login-splash "''${args[@]}"
+    '';
+  };
 in
 {
   options.services.ojuny-login-splash = {
@@ -60,6 +78,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    home.packages = [
+      helpers.start
+      helpers.stop
+    ];
+
     systemd.user.services.ojuny-login-splash = {
       Unit = {
         Description = "Ojuny login splash";
@@ -75,7 +98,11 @@ in
         ExecStartPre =
           lib.mkIf (!cfg.showOnRebuild)
             "${pkgs.coreutils}/bin/touch %t/ojuny-login-splash.started";
-        ExecStart = "${cfg.package}/bin/ojuny-login-splash ${arguments}";
+        ExecStart =
+          if cfg.showOnRebuild then
+            "${startScript}/bin/ojuny-login-splash-run"
+          else
+            "${cfg.package}/bin/ojuny-login-splash ${arguments}";
         ExecStop = "${cfg.package}/bin/ojuny-login-splash --quit";
         Restart = "no";
         TimeoutStopSec = 1;
