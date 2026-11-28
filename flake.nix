@@ -103,6 +103,8 @@
       });
 
       homeManagerModules.default = import ./nix/module.nix self;
+      nixosModules.default = import ./nix/nixos.nix self;
+      nixosModules.ojuny-login-splash = import ./nix/nixos.nix self;
     }
     // {
       hydraJobs = self.checks;
