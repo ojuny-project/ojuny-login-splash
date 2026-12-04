@@ -126,7 +126,31 @@
       nixosModules.ojuny-login-splash = import ./nix/nixos.nix self;
     }
     // {
-      hydraJobs = self.checks;
+      hydraJobs = {
+        x86_64-linux =
+          let
+            lib = nixpkgs.lib;
+            pkgs = nixpkgs.legacyPackages.x86_64-linux;
+            packageOutputs = lib.filterAttrs (_: lib.isDerivation) (self.packages.x86_64-linux or { });
+            systemOutputs = lib.filterAttrs (
+              _: configuration: (configuration.pkgs.stdenv.hostPlatform.system or null) == "x86_64-linux"
+            ) (self.nixosConfigurations or { });
+            entries =
+              lib.mapAttrsToList (name: package: {
+                name = "package-${name}";
+                path = package;
+              }) packageOutputs
+              ++ lib.mapAttrsToList (name: configuration: {
+                name = "system-${name}";
+                path = configuration.config.system.build.toplevel;
+              }) systemOutputs;
+          in
+          {
+            full = pkgs.linkFarm "ojuny-login-splash-full" entries;
+            checks = self.checks.x86_64-linux;
+          };
+        aarch64-linux = self.checks.aarch64-linux;
+      };
       lib.mkBinary = mkBinary;
     };
 }

@@ -731,7 +731,8 @@ in
   # INVENTORY: flake.11.1
   light-nix-flake-11-1 =
     assert
-      builtins.attrNames self.hydraJobs.x86_64-linux == builtins.attrNames self.checks.x86_64-linux;
+      builtins.attrNames (builtins.removeAttrs self.hydraJobs.x86_64-linux [ "full" ])
+      == builtins.attrNames self.checks.x86_64-linux;
     assert
       builtins.attrNames self.hydraJobs.aarch64-linux == builtins.attrNames self.checks.aarch64-linux;
     pass "flake-11-1";
@@ -745,7 +746,7 @@ in
   # INVENTORY: flake.11.3
   light-nix-flake-11-3 =
     let
-      names = builtins.filter (name: name != "light-nix-flake-11-3") (
+      names = builtins.filter (name: name != "light-nix-flake-11-3" && name != "full") (
         builtins.attrNames self.hydraJobs.${system}
       );
       same = name: self.hydraJobs.${system}.${name}.drvPath == self.checks.${system}.${name}.drvPath;
