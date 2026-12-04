@@ -574,7 +574,19 @@ void display_loop(app *application) {
                     ssize_t got = read(client, &command, 1);
                     close(client);
                     if (got > 0 && command == 'q') {
-                        application->running = false;
+                        if (application->opts.fade_out > 0.0) {
+                            if (!application->fade_out_started) {
+                                double fade_deadline =
+                                    now_monotonic() + application->opts.fade_out;
+                                if (!application->have_stop_deadline ||
+                                    fade_deadline < application->stop_deadline) {
+                                    application->have_stop_deadline = true;
+                                    application->stop_deadline = fade_deadline;
+                                }
+                            }
+                        } else {
+                            application->running = false;
+                        }
                         break;
                     }
                 }

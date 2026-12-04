@@ -54,8 +54,15 @@ echo "quit test"
 "$binary" --seconds 30 &
 pid=$!
 sleep 0.3
+quit_start=$(date +%s%N)
 "$binary" --quit
 wait "$pid"
+quit_end=$(date +%s%N)
+quit_ms=$(( (quit_end - quit_start) / 1000000 ))
+[ "$quit_ms" -ge 200 ] || {
+  echo "quit did not fade: ${quit_ms}ms" >&2
+  exit 1
+}
 
 # INVENTORY: ipc.3.5
 # INVENTORY: ipc.6.1
