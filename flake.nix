@@ -3,11 +3,15 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { self, nixpkgs }:
+  outputs =
+    { self, nixpkgs }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" ];
-      eachSystem = function:
-        nixpkgs.lib.genAttrs systems (system: function nixpkgs.legacyPackages.${system});
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      eachSystem =
+        function: nixpkgs.lib.genAttrs systems (system: function nixpkgs.legacyPackages.${system});
 
       binaryInfo =
         if builtins.pathExists ./binary-url.json then
@@ -50,32 +54,47 @@
         };
     in
     {
-      packages = eachSystem (pkgs: {
-        assets = pkgs.callPackage ./nix/assets.nix { };
-        default = pkgs.callPackage ./nix/package.nix {
-          assets = pkgs.callPackage ./nix/assets.nix { };
-        };
-      } // nixpkgs.lib.optionalAttrs
-        (binaryInfo != null
-          && binaryInfo.system == pkgs.stdenv.hostPlatform.system
-          && binaryInfo.latest != "")
+      packages = eachSystem (
+        pkgs:
         {
-          ojuny-login-splash-binary = mkBinary {
-            system = pkgs.stdenv.hostPlatform.system;
+          assets = pkgs.callPackage ./nix/assets.nix { };
+          default = pkgs.callPackage ./nix/package.nix {
+            assets = pkgs.callPackage ./nix/assets.nix { };
           };
-        });
+        }
+        //
+          nixpkgs.lib.optionalAttrs
+            (
+              binaryInfo != null
+              && binaryInfo.system == pkgs.stdenv.hostPlatform.system
+              && binaryInfo.latest != ""
+            )
+            {
+              ojuny-login-splash-binary = mkBinary {
+                system = pkgs.stdenv.hostPlatform.system;
+              };
+            }
+      );
 
       devShells = eachSystem (pkgs: {
         default = pkgs.callPackage ./nix/devshell.nix { };
       });
 
-      checks = eachSystem (pkgs: {
-        unit = pkgs.callPackage ./nix/checks.nix { };
-        default = pkgs.runCommand "check-default" { } ''
-          echo ${self.checks.${pkgs.stdenv.hostPlatform.system}.unit} >/dev/null
-          touch $out
-        '';
-      });
+      checks = eachSystem (
+        pkgs:
+        {
+          unit = pkgs.callPackage ./nix/checks.nix { };
+          default = pkgs.runCommand "check-default" { } ''
+            echo ${self.checks.${pkgs.stdenv.hostPlatform.system}.unit} >/dev/null
+            touch $out
+          '';
+        }
+        // import ./tests/light-nix/checks.nix {
+          inherit pkgs binaryInfo;
+          lib = pkgs.lib;
+          inherit self nixpkgs;
+        }
+      );
 
       apps = eachSystem (pkgs: {
         default = {

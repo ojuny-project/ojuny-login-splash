@@ -51,8 +51,9 @@ OBJECTS := $(patsubst src/%.c,$(BUILD)/%.o,$(SOURCES)) \
 BINARY := $(BUILD)/ojuny-login-splash
 TEST_ANIM := $(BUILD)/test_anim
 TEST_ARGS := $(BUILD)/test_args
+TEST_CLOCK := $(BUILD)/test_clock
 
-.PHONY: all test integration assets clean
+.PHONY: all test test-build integration assets clean
 
 all: $(BINARY)
 
@@ -80,9 +81,17 @@ $(TEST_ANIM): tests/test_anim.c src/anim.c src/util.c | $(BUILD)
 $(TEST_ARGS): tests/test_args.c src/args.c | $(BUILD)
 	$(CC) $(CFLAGS) -Isrc tests/test_args.c src/args.c -o $@
 
-test: $(TEST_ANIM) $(TEST_ARGS)
+$(TEST_CLOCK): tests/test_clock.c src/anim.c src/util.c src/anim.h src/util.h | $(BUILD)
+	$(CC) $(CFLAGS) -Isrc tests/test_clock.c src/anim.c src/util.c -o $@ -lm
+
+test: $(TEST_ANIM) $(TEST_ARGS) $(TEST_CLOCK)
 	./$(TEST_ANIM)
 	./$(TEST_ARGS)
+	./$(TEST_CLOCK)
+	bash tests/test_invariants.sh
+
+test-build:
+	bash tests/test_build.sh
 
 integration: $(BINARY) assets
 	bash tests/integration.sh $(BINARY)

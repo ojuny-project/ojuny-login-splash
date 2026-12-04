@@ -22,6 +22,7 @@ export WLR_HEADLESS_OUTPUTS=2
 export WLR_LIBINPUT_NO_DEVICES=1
 export WLR_RENDERER=pixman
 
+# INVENTORY: build.11.7
 sway -c "$config" >/dev/null 2>&1 &
 sway_pid=$!
 
@@ -41,9 +42,14 @@ fi
 export WAYLAND_DISPLAY
 WAYLAND_DISPLAY=$(basename "$socket")
 
+# INVENTORY: cli.11.5
+# INVENTORY: build.11.1
 echo "timer test"
 "$binary" --seconds 0.5
 
+# INVENTORY: ipc.5.1
+# INVENTORY: ipc.7.1
+# INVENTORY: build.11.2
 echo "quit test"
 "$binary" --seconds 30 &
 pid=$!
@@ -51,6 +57,9 @@ sleep 0.3
 "$binary" --quit
 wait "$pid"
 
+# INVENTORY: ipc.3.5
+# INVENTORY: ipc.6.1
+# INVENTORY: build.11.3
 echo "multi-instance quit test"
 "$binary" --seconds 30 &
 first=$!
@@ -61,13 +70,17 @@ sleep 0.3
 wait "$first"
 wait "$second"
 
+# INVENTORY: build.11.4
 echo "fade test"
 "$binary" --seconds 1 --fade 0.4
 
+# INVENTORY: build.11.5
 echo "software test"
 LIBGL_ALWAYS_SOFTWARE=1 "$binary" --seconds 0.5
 
 if command -v wtype >/dev/null 2>&1; then
+  # INVENTORY: display.10.1
+  # INVENTORY: display.10.5
   echo "escape test"
   "$binary" --seconds 30 &
   pid=$!
