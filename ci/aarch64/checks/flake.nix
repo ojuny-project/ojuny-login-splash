@@ -1,0 +1,40 @@
+{
+  description = "ojuny-login-splash checks CI target";
+
+  inputs.target.url = "path:../../..";
+  inputs.nixpkgs.follows = "target/nixpkgs";
+
+  outputs =
+    { self, target, nixpkgs }:
+    let
+      systems = [
+        "aarch64-linux"
+      ];
+
+      binaryInfo = builtins.fromJSON (builtins.readFile ../../../binary-url.json);
+
+      mkFull =
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          lib = pkgs.lib;
+          checks =
+            target.checks.${system}
+            // import ../../../tests/light-nix/checks.nix {
+              self = target;
+              inherit pkgs lib nixpkgs binaryInfo;
+            };
+        in
+        pkgs.linkFarm "ojuny-login-splash-checks-full-${system}" (
+          lib.mapAttrsToList (name: check: { inherit name; path = check; }) checks
+        );
+    in
+    {
+      hydraJobs = builtins.listToAttrs (
+        map (system: {
+          name = system;
+          value = { full = mkFull system; };
+        }) systems
+      );
+    };
+}
