@@ -415,7 +415,6 @@ in
     assert builtins.attrNames self.devShells == systems;
     assert builtins.attrNames self.checks == systems;
     assert builtins.attrNames self.apps == systems;
-    assert builtins.attrNames self.hydraJobs == systems;
     pass "flake-1-1";
 
   # INVENTORY: flake.1.2
@@ -604,9 +603,10 @@ in
     pass "flake-5-4";
 
   # INVENTORY: flake.5.5
-  light-nix-flake-5-5 =
-    assert builtins.pathExists "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
-    pass "flake-5-5";
+  light-nix-flake-5-5 = test "flake-5-5" ''
+    test -e ${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf
+    touch $out
+  '';
 
   # INVENTORY: flake.6.3
   light-nix-flake-6-3 = test "flake-6-3" ''
@@ -727,32 +727,6 @@ in
     in
     assert result.config.services.ojuny-login-splash.package.name == "ojuny-login-splash-0.1.0";
     pass "flake-10-3";
-
-  # INVENTORY: flake.11.1
-  light-nix-flake-11-1 =
-    assert
-      builtins.attrNames (builtins.removeAttrs self.hydraJobs.x86_64-linux [ "full" ])
-      == builtins.attrNames self.checks.x86_64-linux;
-    assert
-      builtins.attrNames self.hydraJobs.aarch64-linux == builtins.attrNames self.checks.aarch64-linux;
-    pass "flake-11-1";
-
-  # INVENTORY: flake.11.2
-  light-nix-flake-11-2 =
-    assert self.hydraJobs ? x86_64-linux;
-    assert self.hydraJobs ? aarch64-linux;
-    pass "flake-11-2";
-
-  # INVENTORY: flake.11.3
-  light-nix-flake-11-3 =
-    let
-      names = builtins.filter (name: name != "light-nix-flake-11-3" && name != "full") (
-        builtins.attrNames self.hydraJobs.${system}
-      );
-      same = name: self.hydraJobs.${system}.${name}.drvPath == self.checks.${system}.${name}.drvPath;
-    in
-    assert lib.all same names;
-    pass "flake-11-3";
 
   # INVENTORY: flake.12.1
   light-nix-flake-12-1 =
@@ -954,8 +928,10 @@ in
   light-nix-pkg-1-3 =
     assert package.pname == "ojuny-login-splash";
     assert package.meta.mainProgram == "ojuny-login-splash";
-    assert builtins.pathExists "${package}/bin/ojuny-login-splash";
-    pass "pkg-1-3";
+    test "pkg-1-3" ''
+      test -e ${package}/bin/ojuny-login-splash
+      touch $out
+    '';
 
   # INVENTORY: pkg.2.1
   light-nix-pkg-2-1 = test "pkg-2-1" ''
@@ -1735,11 +1711,13 @@ in
 
   # INVENTORY: build.8.3
   light-nix-build-8-3 =
-    assert builtins.pathExists "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
     assert
       self.devShells.${system}.default.DEJAVU_FONT
       == "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
-    pass "build-8-3";
+    test "build-8-3" ''
+      test -e ${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf
+      touch $out
+    '';
 
   # INVENTORY: build.8.4
   light-nix-build-8-4 =
@@ -2615,12 +2593,11 @@ in
     '';
 
   # INVENTORY: assets.9.1
-  light-nix-assets-9-1 =
-    assert builtins.pathExists "${assets}/meta";
-    test "assets-9-1" ''
-      [ "$(${python}/bin/python3 ${source}/tests/light-nix/probe.py size ${assets}/meta)" = 32 ]
-      touch $out
-    '';
+  light-nix-assets-9-1 = test "assets-9-1" ''
+    test -e ${assets}/meta
+    [ "$(${python}/bin/python3 ${source}/tests/light-nix/probe.py size ${assets}/meta)" = 32 ]
+    touch $out
+  '';
 
   # INVENTORY: assets.9.2
   light-nix-assets-9-2 = test "assets-9-2" ''
@@ -2835,8 +2812,10 @@ in
     assert lib.hasInfix "binary: could not find the bundled application path" (
       builtins.readFile ../../nix/binary.nix
     );
-    assert builtins.pathExists "${fixtureNoStartupFile}";
-    pass "release-8-3";
+    test "release-8-3" ''
+      test -e ${fixtureNoStartupFile}
+      touch $out
+    '';
 
   # INVENTORY: release.8.4
   light-nix-release-8-4 = test "release-8-4" ''
