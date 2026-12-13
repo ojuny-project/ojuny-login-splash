@@ -557,7 +557,7 @@ in
         path.write_text(json.dumps(data, indent=2) + "\n")
         '
       ''
-      "(self.lib.mkBinary { inherit system; package = \"ojuny-splash-test\"; }).name"
+      "(self.lib.mkBinary { system = \"x86_64-linux\"; package = \"ojuny-splash-test\"; }).name"
       "\"ojuny-splash-test-0.1.0\"";
 
   # INVENTORY: flake.4.8
@@ -757,7 +757,7 @@ in
     }
     path.write_text(json.dumps(data, indent=2) + "\n")
     '
-  '' "(self.lib.mkBinary { inherit system; tag = \"v9.9.9\"; }).version" "\"9.9.9\"";
+  '' "(self.lib.mkBinary { system = \"x86_64-linux\"; tag = \"v9.9.9\"; }).version" "\"9.9.9\"";
 
   # INVENTORY: flake.12.4
   light-nix-flake-12-4 = fixtureEval "flake-12-4" ''
@@ -773,7 +773,7 @@ in
     }
     path.write_text(json.dumps(data, indent=2) + "\n")
     '
-  '' "(self.lib.mkBinary { inherit system; package = \"other\"; }).pname" "\"other\"";
+  '' "(self.lib.mkBinary { system = \"x86_64-linux\"; package = \"other\"; }).pname" "\"other\"";
 
   # INVENTORY: flake.12.5
   light-nix-flake-12-5 = fixtureEval "flake-12-5" ''
@@ -785,7 +785,7 @@ in
     release["packages"]["ojuny-login-splash"]["program"] = "custom-name"
     path.write_text(json.dumps(data, indent=2) + "\n")
     '
-  '' "(self.lib.mkBinary { inherit system; }).meta.mainProgram" "\"custom-name\"";
+  '' "(self.lib.mkBinary { system = \"x86_64-linux\"; }).meta.mainProgram" "\"custom-name\"";
 
   # INVENTORY: flake.12.6
   light-nix-flake-12-6 = fixtureEval "flake-12-6" ''
@@ -843,7 +843,7 @@ in
         path.write_text(json.dumps(data, indent=2) + "\n")
         '
       ''
-      "(self.lib.mkBinary { inherit system; }).drvPath"
+      "(self.lib.mkBinary { system = \"x86_64-linux\"; }).drvPath"
       "ojuny-login-splash: release 'v9.9.9' is not recorded in binary-url.json";
 
   # INVENTORY: flake.13.1
